@@ -5,6 +5,7 @@ import { useFilters } from "../context/FiltersContext";
 import { Card } from "../components/common/Card";
 import { StatCard } from "../components/common/StatCard";
 import { Async } from "../components/common/Async";
+import { OnThisDay } from "../components/overview/OnThisDay";
 import { TimeseriesChart } from "../components/charts/TimeseriesChart";
 import { HorizontalBarChart } from "../components/charts/HorizontalBarChart";
 import { compactNumber, formatDate, sentimentColor, sentimentLabel } from "../utils/format";
@@ -29,6 +30,8 @@ export function Overview() {
           A snapshot of your entire message history.
         </p>
       </div>
+
+      <OnThisDay />
 
       <Async state={overview}>
         {(data) => (

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import {
   fetchContactCard,
+  fetchGroupActivity,
+  fetchGroupReplyNetwork,
   fetchHeatmap,
   fetchInitiation,
   fetchOverallSentiment,
@@ -12,6 +14,7 @@ import { useApiData } from "../../hooks/useApiData";
 import { useFilters } from "../../context/FiltersContext";
 import { Card } from "../common/Card";
 import { LoadingState } from "../common/LoadingState";
+import { HorizontalBarChart } from "../charts/HorizontalBarChart";
 import type { ContactCard, WordCount } from "../../types";
 import {
   compactNumber,
@@ -31,6 +34,7 @@ import {
 export function ContactDetail() {
   const { contact } = useFilters();
   const card = useApiData(fetchContactCard);
+  const isGroup = card.data?.is_group ?? false;
   const sentiment = useApiData(fetchOverallSentiment);
   const responseTime = useApiData((f) => fetchResponseTimes(f, 8, 1));
   const initiation = useApiData(fetchInitiation);
@@ -38,6 +42,13 @@ export function ContactDetail() {
   const yourWords = useApiData((f) => fetchWordFrequency(f, 6, true, false));
   const theirWords = useApiData((f) => fetchWordFrequency(f, 6, true, true));
   const reactions = useApiData(fetchReactionBreakdown);
+  // Only fire these two for an actual group chat -- for a 1:1 conversation
+  // they'd just duplicate the you-vs-them split already shown above.
+  const groupActivity = useApiData((f) => (isGroup ? fetchGroupActivity(f) : Promise.resolve([])), [isGroup]);
+  const replyNetwork = useApiData(
+    (f) => (isGroup ? fetchGroupReplyNetwork(f) : Promise.resolve([])),
+    [isGroup]
+  );
 
   if (!contact) return null;
 
@@ -84,6 +95,47 @@ export function ContactDetail() {
             <WordList title="Words you use here" words={yourWords.data} />
             <WordList title="Words they use here" words={theirWords.data} />
           </div>
+
+          {isGroup && groupActivity.data && groupActivity.data.length > 0 && (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <p className="mb-2 text-xs font-medium uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
+                  Who talks the most
+                </p>
+                <HorizontalBarChart
+                  data={groupActivity.data.map((m) => ({ label: m.sender, value: m.message_count }))}
+                  color="var(--series-4)"
+                />
+              </div>
+              <div>
+                <p className="mb-2 text-xs font-medium uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
+                  Who replies to whom
+                </p>
+                {replyNetwork.data && replyNetwork.data.length > 0 ? (
+                  <ul className="flex flex-col gap-1.5 text-sm">
+                    {replyNetwork.data.slice(0, 8).map((edge, i) => (
+                      <li
+                        key={i}
+                        className="flex items-center justify-between gap-3"
+                        style={{ color: "var(--text-secondary)" }}
+                      >
+                        <span className="truncate">
+                          {edge.from} → {edge.to}
+                        </span>
+                        <span className="tabular shrink-0" style={{ color: "var(--text-muted)" }}>
+                          {edge.count}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs" style={{ color: "var(--text-muted)" }}>
+                    Not enough data
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
 
           {reactions.data && reactions.data[0] && (
             <div>

@@ -91,16 +91,19 @@ IMESSAGE_DB_PATH=/path/to/chat.db uvicorn app.main:app --port 8000
 
 ## What it shows
 
-- **Overview** — headline stats, message volume over time, top conversations, overall sentiment.
-- **Contacts** — every conversation ranked by volume, with a sent/received breakdown (works for 1:1 and group chats).
+- **Overview** — headline stats, message volume over time, top conversations, overall sentiment, and an "On this day" widget surfacing a message from this same date in past years plus any conversation-anniversaries landing today.
+- **Contacts** — every conversation ranked by volume, with a sent/received breakdown (works for 1:1 and group chats). Click a contact for its full profile: bio (nickname, organization, birthday), sentiment, reply-time comparison, who starts conversations more, busiest time, top words on each side, reaction breakdown, and — for group chats — who talks the most and who tends to reply to whom.
 - **Trends & Activity** — message frequency (day/week/month), an hour-of-day × day-of-week activity heatmap, average reply time (capped so overnight silence doesn't skew it), and who tends to start conversations.
 - **Reactions** — most-tapbacked messages, a reaction-type breakdown per conversation, and who reacts to you the most vs. whose messages you react to the most (resolved by person, including inside group chats).
 - **Sentiment** — VADER-based sentiment trend over time, and the most positive/negative conversations (VADER is extended here to also read emoji, not just text).
 - **Words & Emoji** — most-used words (stopwords filtered) and emoji in your sent messages.
+- **Milestones** — longest daily texting streaks and longest silences per conversation, the quietest month/week, the single busiest day, and the biggest week-over-week sentiment swing.
+- **Search** — find a message by text, scoped by the active date/conversation filters.
 
 A global date range and conversation filter at the top applies across every
-view. Clicking a bar in most charts filters the whole dashboard to that
-conversation.
+view except "On this day" (which is always across your whole history — a
+date range wouldn't make sense for "today, across every year"). Clicking a
+bar in most charts filters the whole dashboard to that conversation.
 
 ## Notes & limitations
 
@@ -134,6 +137,7 @@ backend/
     main.py         FastAPI app, CORS, startup
     loader.py        Reads chat.db -> pandas, resolves reactions, scores sentiment
     decode.py         attributedBody decoder
+    apple_contacts.py  Reads the local macOS Contacts database (read-only) to resolve names
     sentiment.py       VADER + emoji-aware sentiment scoring
     cache.py           In-memory dataset cache (loaded once, in a background thread)
     deps.py            Shared query-param filtering
@@ -146,3 +150,14 @@ frontend/
     components/         Layout, charts, shared UI
     pages/               One page per dashboard view
 ```
+
+## Privacy, for anyone cloning this
+
+This app reads two local databases (`chat.db` and the Contacts database) but
+never writes anything from either of them into this repo: working copies are
+made in a system temp directory (`tempfile.mkdtemp()`) and deleted right
+after each read (see `backend/app/db.py` and `backend/app/apple_contacts.py`).
+Nothing you send or receive ever leaves your machine — there are no external
+API calls anywhere in this codebase. `.gitignore` also defensively excludes
+`*.db`/`*.sqlite*`/`*.abcddb*`/`*.env`/`*.log` patterns as a backstop, even
+though nothing here currently writes those.

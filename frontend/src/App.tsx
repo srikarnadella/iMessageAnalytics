@@ -8,6 +8,8 @@ import { Trends } from "./pages/Trends";
 import { Reactions } from "./pages/Reactions";
 import { Sentiment } from "./pages/Sentiment";
 import { Words } from "./pages/Words";
+import { Milestones } from "./pages/Milestones";
+import { Search } from "./pages/Search";
 
 export default function App() {
   return (
@@ -22,6 +24,8 @@ export default function App() {
               <Route path="reactions" element={<Reactions />} />
               <Route path="sentiment" element={<Sentiment />} />
               <Route path="words" element={<Words />} />
+              <Route path="milestones" element={<Milestones />} />
+              <Route path="search" element={<Search />} />
             </Route>
           </Routes>
         </HashRouter>

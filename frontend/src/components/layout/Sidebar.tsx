@@ -9,6 +9,8 @@ const NAV_ITEMS = [
   { to: "/reactions", label: "Reactions", icon: "♥" },
   { to: "/sentiment", label: "Sentiment", icon: "◐" },
   { to: "/words", label: "Words & Emoji", icon: "✎" },
+  { to: "/milestones", label: "Milestones", icon: "★" },
+  { to: "/search", label: "Search", icon: "⌕" },
 ];
 
 export function Sidebar() {

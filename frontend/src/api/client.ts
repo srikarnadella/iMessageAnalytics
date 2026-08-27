@@ -3,13 +3,19 @@ import type {
   ContactCard,
   FiltersMeta,
   Granularity,
+  GroupMemberActivity,
+  GroupReplyEdge,
   HeatmapResponse,
   InitiationResponse,
+  Milestones,
+  MilestoneGranularity,
+  OnThisDay,
   Overview,
   OverallSentiment,
   ReactionBreakdownRow,
   ReactionLeaderboard,
   ResponseTimeRow,
+  SearchResult,
   SentimentRanking,
   SentimentTrendPoint,
   StatusResponse,
@@ -112,3 +118,21 @@ export const fetchSentimentRanking = (f: GlobalFilters, minMessages = 20, limit 
 
 export const fetchOverallSentiment = (f: GlobalFilters) =>
   api.get<OverallSentiment>("/sentiment/overall", { params: params(f) }).then((r) => r.data);
+
+export const fetchMilestones = (f: GlobalFilters, granularity: MilestoneGranularity = "month") =>
+  api.get<Milestones>("/milestones", { params: params(f, { granularity }) }).then((r) => r.data);
+
+export const fetchGroupActivity = (f: GlobalFilters) =>
+  api.get<GroupMemberActivity[]>("/groups/activity", { params: params(f) }).then((r) => r.data);
+
+export const fetchGroupReplyNetwork = (f: GlobalFilters, maxGapHours = 12) =>
+  api
+    .get<GroupReplyEdge[]>("/groups/reply-network", { params: params(f, { max_gap_hours: maxGapHours }) })
+    .then((r) => r.data);
+
+export const searchMessages = (f: GlobalFilters, q: string, limit = 50) =>
+  api.get<SearchResult[]>("/search", { params: params(f, { q, limit }) }).then((r) => r.data);
+
+// Deliberately takes no GlobalFilters -- "today, across every year" doesn't
+// make sense scoped to a date range, and always covers every conversation.
+export const fetchOnThisDay = () => api.get<OnThisDay>("/on-this-day").then((r) => r.data);

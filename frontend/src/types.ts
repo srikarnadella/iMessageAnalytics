@@ -173,3 +173,98 @@ export interface ContactCard {
   last_message: string;
   contact: ContactBio | null;
 }
+
+export type MilestoneGranularity = "week" | "month";
+
+export interface StreakRow {
+  conversation_id: string;
+  label: string;
+  streak_days: number;
+  start: string;
+  end: string;
+}
+
+export interface SilenceRow {
+  conversation_id: string;
+  label: string;
+  gap_days: number;
+  before: string;
+  after: string;
+}
+
+export interface PeriodStat {
+  period: string;
+  granularity: string;
+  message_count: number;
+}
+
+export interface BusiestDay {
+  date: string;
+  message_count: number;
+}
+
+export interface SentimentSwing {
+  period: string;
+  previous_period: string;
+  granularity: string;
+  avg_sentiment: number;
+  previous_avg_sentiment: number;
+  change: number;
+}
+
+export interface Milestones {
+  longest_streaks: StreakRow[];
+  longest_silences: SilenceRow[];
+  quietest_period: PeriodStat | null;
+  busiest_day: BusiestDay | null;
+  biggest_sentiment_swing: SentimentSwing | null;
+}
+
+export interface GroupMemberActivity {
+  sender: string;
+  message_count: number;
+  share_pct: number;
+  first_message: string;
+  last_message: string;
+}
+
+export interface GroupReplyEdge {
+  from: string;
+  to: string;
+  count: number;
+}
+
+export interface OnThisDayHighlight {
+  year: number;
+  years_ago: number;
+  date: string;
+  text: string;
+  conversation_id: string;
+  conversation_label: string;
+  sender: string;
+  reaction_count: number;
+}
+
+export interface OnThisDayAnniversary {
+  conversation_id: string;
+  label: string;
+  is_group: boolean;
+  years: number;
+  first_message: string;
+}
+
+export interface OnThisDay {
+  date: string;
+  highlights: OnThisDayHighlight[];
+  anniversaries: OnThisDayAnniversary[];
+}
+
+export interface SearchResult {
+  message_id: number;
+  text: string;
+  conversation_id: string;
+  conversation_label: string;
+  is_from_me: boolean;
+  sender: string;
+  date: string;
+}

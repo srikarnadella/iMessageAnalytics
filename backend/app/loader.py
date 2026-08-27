@@ -154,11 +154,25 @@ def _load_raw(db_path: str) -> pd.DataFrame:
     else:
         df["group_participants_label"] = None
 
+    # A single 1:1 chat_id can carry messages from more than one handle row
+    # (e.g. a contact's number changed, or they also message via an Apple ID
+    # email) -- and your own outgoing rows never carry a handle at all. Resolve
+    # per-chat (most common resolved name wins) rather than per-row, so the
+    # conversation doesn't fracture into "Contact Name" for their messages and
+    # a raw number for yours.
+    resolved_by_chat = (
+        df.loc[df["resolved_name"].notna(), ["chat_id", "resolved_name"]]
+        .groupby("chat_id")["resolved_name"]
+        .agg(lambda s: s.mode().iat[0])
+    )
+    resolved_by_chat.name = "direct_contact_label"
+    df = df.merge(resolved_by_chat, on="chat_id", how="left")
+
     conv_label = df["chat_display_name"].where(
         df["chat_display_name"].notna() & (df["chat_display_name"].str.len() > 0)
     )
     conv_label = conv_label.fillna(df["group_participants_label"].where(df["is_group"]))
-    conv_label = conv_label.fillna(df["resolved_name"].where(~df["is_group"]))
+    conv_label = conv_label.fillna(df["direct_contact_label"].where(~df["is_group"]))
     conv_label = conv_label.fillna(df["chat_identifier"])
     conv_label = conv_label.fillna(df["handle_identifier"])
     conv_label = conv_label.fillna("Unknown")
@@ -169,7 +183,7 @@ def _load_raw(db_path: str) -> pd.DataFrame:
     # name when known, otherwise the original phone number/email) -- every
     # downstream "who sent/reacted" field inherits this automatically.
     df["handle_identifier"] = df["resolved_name"].fillna(df["handle_identifier"])
-    df = df.drop(columns=["resolved_name", "group_participants_label"])
+    df = df.drop(columns=["resolved_name", "group_participants_label", "direct_contact_label"])
 
     return df
 

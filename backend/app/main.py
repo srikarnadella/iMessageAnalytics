@@ -5,7 +5,19 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .cache import store
 from .config import ALLOWED_ORIGINS
-from .routers import contacts, meta, overview, reactions, sentiment, trends, words
+from .routers import (
+    contacts,
+    groups,
+    meta,
+    milestones,
+    on_this_day,
+    overview,
+    reactions,
+    search,
+    sentiment,
+    trends,
+    words,
+)
 
 
 @asynccontextmanager
@@ -30,3 +42,7 @@ app.include_router(trends.router)
 app.include_router(reactions.router)
 app.include_router(words.router)
 app.include_router(sentiment.router)
+app.include_router(milestones.router)
+app.include_router(groups.router)
+app.include_router(search.router)
+app.include_router(on_this_day.router)

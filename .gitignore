@@ -7,3 +7,17 @@ frontend/node_modules/
 frontend/dist/
 
 .DS_Store
+
+# Defense-in-depth: this app reads Messages/Contacts data at runtime but
+# never writes it into the repo (working copies live in system temp dirs
+# and are deleted after each read). These patterns guard against that
+# invariant ever breaking by accident, since this repo is meant to be
+# shareable/public with none of your personal data in it.
+*.db
+*.sqlite
+*.sqlite3
+*.abcddb*
+*.aclcddb*
+*.env
+*.env.*
+*.log
